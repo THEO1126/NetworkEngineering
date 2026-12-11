@@ -50,7 +50,7 @@ jobs:
               echo "" >> "$TEMP_FILE"
               echo "---" >> "$TEMP_FILE"
               echo "" >> "$TEMP_FILE"
-              echo "## $(basename "$FILE" .md)" >> "$TEMP_FILE"
+              echo "# 👉🏻$(basename "$FILE" .md)" >> "$TEMP_FILE"
               echo "" >> "$TEMP_FILE"
               cat "$FILE" >> "$TEMP_FILE"
               echo "" >> "$TEMP_FILE"
