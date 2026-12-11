@@ -2,12 +2,9 @@
 
 网络配置常用命令，案例。
 
-# 网络配置命令
+---
 
-<!-- START: 网络配置命令 -->
-<!-- END: 网络配置命令 -->
 
-# 配置案例
 
-<!-- START: 配置案例 -->
-<!-- END: 配置案例 -->
+<!-- AUTO-GENERATED-CONTENT:START -->
+<!-- AUTO-GENERATED-CONTENT:END -->

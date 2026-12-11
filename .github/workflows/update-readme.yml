@@ -1,0 +1,77 @@
+
+name: Auto Update README
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '网络笔记/**/*.md'
+      - '网络笔记/*.md'
+      - '.github/workflows/update-readme.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate README from Markdown files
+        shell: bash
+        run: |
+          set -e
+
+          README="README.md"
+          TEMP_FILE=$(mktemp)
+
+          # README 顶部内容
+          cat > "$TEMP_FILE" <<'EOF'
+          # 网络笔记
+
+          本文档由 GitHub Actions 自动生成。
+
+          EOF
+
+          # 按指定顺序合并 Markdown 文件
+          FILES=(
+            "网络笔记/网络配置命令.md"
+            "网络笔记/配置案例.md"
+          )
+
+          for FILE in "${FILES[@]}"; do
+            if [ -f "$FILE" ]; then
+              echo "" >> "$TEMP_FILE"
+              echo "---" >> "$TEMP_FILE"
+              echo "" >> "$TEMP_FILE"
+              echo "## $(basename "$FILE" .md)" >> "$TEMP_FILE"
+              echo "" >> "$TEMP_FILE"
+              cat "$FILE" >> "$TEMP_FILE"
+              echo "" >> "$TEMP_FILE"
+            else
+              echo "Warning: $FILE not found"
+            fi
+          done
+
+          # 替换 README
+          mv "$TEMP_FILE" "$README"
+
+      - name: Commit and push README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+
+          if git diff --cached --quiet; then
+            echo "README is already up to date."
+          else
+            git commit -m "docs: auto update README"
+            git push
+          fi
