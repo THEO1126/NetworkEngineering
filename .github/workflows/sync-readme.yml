@@ -1,0 +1,64 @@
+
+name: Sync README
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '网络笔记/网络配置命令.md'
+      - '网络笔记/配置案例.md'
+      - '.github/workflows/sync-readme.yml'
+      - 'README.md'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync Markdown content
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          readme = Path("README.md")
+          files = [
+              ("网络配置命令", Path("网络笔记/网络配置命令.md")),
+              ("配置案例", Path("网络笔记/配置案例.md")),
+          ]
+
+          content = readme.read_text(encoding="utf-8")
+          for name, path in files:
+              start = f"<!-- START: {name} -->"
+              end = f"<!-- END: {name} -->"
+
+              section = path.read_text(encoding="utf-8").strip()
+
+              before, remainder = content.split(start, 1)
+              _, after = remainder.split(end, 1)
+
+              content = before + start + "\n\n" + section + "\n\n" + end + after
+
+          readme.write_text(content, encoding="utf-8")
+
+      - name: Commit README changes
+        run: |
+          if git diff --quiet README.md; then
+            echo "README is already up to date"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+          git commit -m "docs: sync README from 网络配置命令+配置案例"
+          git push
